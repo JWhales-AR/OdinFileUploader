@@ -6,6 +6,7 @@ import connectLiveReload from "connect-livereload";
 import session from "express-session";
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
+import type { User } from "../generated/prisma/index";
 
 import sessionConfig from "./expressSessionConfig.ts";
 import indexRouter from "./routes/indexRouter.ts";
@@ -35,7 +36,7 @@ app.use(session(sessionConfig));
 app.use(passport.session());
 passport.use(new LocalStrategy(localStrategyOptions));
 passport.serializeUser((user, done) => {
-  done(null, user.id);
+  done(null, (user as User).id);
 });
 passport.deserializeUser(async (id: number, done) => {
   try {

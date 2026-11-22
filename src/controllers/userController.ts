@@ -13,7 +13,7 @@ export async function getRegistrationForm(_req: Request, res: Response) {
 
 export const authenticateUser = passport.authenticate("local", {
   successRedirect: "/",
-  failureRedirect: "/",
+  failureRedirect: "/user/login",
   failureMessage: true,
 });
 
