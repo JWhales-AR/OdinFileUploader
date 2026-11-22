@@ -1,14 +1,15 @@
 import passport from "passport";
 import type { NextFunction, Request, Response } from "express";
+import { body, validationResult } from "express-validator";
 
 import prisma from "../prisma.ts";
 
-export async function getLoginForm(_req: Request, res: Response) {
-  res.render("loginForm", {});
+export async function getLoginForm(req: Request, res: Response) {
+  res.render("loginForm", { message: req.session.messages?.slice(-1) });
 }
 
 export async function getRegistrationForm(_req: Request, res: Response) {
-  res.render("registrationForm", {});
+  res.render("registrationForm", { errors: [] });
 }
 
 export const authenticateUser = passport.authenticate("local", {
@@ -17,17 +18,59 @@ export const authenticateUser = passport.authenticate("local", {
   failureMessage: true,
 });
 
+async function usernameIsUnique(username: string) {
+  const user = await prisma.user.findUnique({ where: { username } });
+  if (user) {
+    return Promise.reject();
+  }
+}
+
+async function emailIsUnique(email: string) {
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (user) {
+    return Promise.reject();
+  }
+}
+
+export const registrationInputValidators = [
+  body("firstName")
+    .notEmpty()
+    .withMessage("Missing required field 'First Name'"),
+  body("username")
+    .notEmpty()
+    .withMessage("Missing required field 'username'")
+    .custom((username) => /[A-z0-9@_#]+/.test(username))
+    .withMessage("Username may only include alphanumeric letters or @, _, #")
+    .custom(usernameIsUnique)
+    .withMessage("Username already exists"),
+  body("email")
+    .notEmpty()
+    .withMessage("Missing required field 'email'")
+    .custom(emailIsUnique)
+    .withMessage("Email already exists"),
+  body("password")
+    .custom((password) => (password as string).length >= 4)
+    .withMessage("Password must be atleast 4 characters")
+    .custom((value, { req }) => value === req.body.confirmPassword)
+    .withMessage("Passwords do not match"),
+];
+
 export async function registerUser(req: Request, res: Response) {
-  await prisma.user.create({
-    data: {
-      firstName: req.body.firstName,
-      lastName: req.body.lastName,
-      username: req.body.username,
-      email: req.body.email,
-      password: req.body.password,
-    },
-  });
-  res.redirect("/");
+  const result = validationResult(req);
+  if (!result.isEmpty()) {
+    res.render("registrationForm", { errors: result.array() });
+  } else {
+    await prisma.user.create({
+      data: {
+        firstName: req.body.firstName,
+        lastName: req.body.lastName,
+        username: req.body.username,
+        email: req.body.email,
+        password: req.body.password,
+      },
+    });
+    res.redirect("/");
+  }
 }
 
 export async function logoutUser(

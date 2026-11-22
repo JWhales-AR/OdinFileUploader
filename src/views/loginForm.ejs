@@ -33,6 +33,13 @@
           </div>
         </fieldset>
       </form>
+      <div class="message-container">
+        <% if (message) {%>
+          <p>
+            Error Response: <%= message %>
+          </p>
+        <% } %>
+      </div>
     </main>
   </body>
 </html>

@@ -9,7 +9,12 @@ userRouter.get("/login", user.getLoginForm);
 userRouter.post("/login", user.authenticateUser);
 
 userRouter.get("/register", user.getRegistrationForm);
-userRouter.post("/register", bcryptMiddleware, user.registerUser);
+userRouter.post(
+  "/register",
+  user.registrationInputValidators,
+  bcryptMiddleware,
+  user.registerUser,
+);
 
 userRouter.get("/logout", user.logoutUser);
 
