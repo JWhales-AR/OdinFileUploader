@@ -85,3 +85,22 @@ export async function logoutUser(
     res.redirect("/");
   });
 }
+
+export async function showUserPage(
+  req: Request<{ userId: string }>,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const userId = Number(req.params.userId);
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (user) {
+      const { username, firstName, lastName } = user;
+      res.render("userPage", { userId, username, firstName, lastName });
+    } else {
+      return next(new Error("Invalid User"));
+    }
+  } catch (err) {
+    return next(err);
+  }
+}

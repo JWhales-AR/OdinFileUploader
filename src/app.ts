@@ -36,11 +36,11 @@ app.use(session(sessionConfig));
 app.use(passport.session());
 passport.use(new LocalStrategy(localStrategyOptions));
 passport.serializeUser((user, done) => {
-  done(null, (user as User).id);
+  done(null, user as User);
 });
-passport.deserializeUser(async (id: number, done) => {
+passport.deserializeUser(async (user: User, done) => {
   try {
-    done(null, getUserById(id));
+    done(null, await getUserById(user.id));
   } catch (err) {
     done(err);
   }
