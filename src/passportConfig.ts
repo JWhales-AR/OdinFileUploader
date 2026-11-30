@@ -25,7 +25,7 @@ export const localStrategyOptions: VerifyFunction = async (
     if (!match) {
       return done(null, false, { message: "Incorrect Password" });
     }
-    return done(null, user);
+    return done(null, user.id);
   } catch (err) {
     return done(err);
   }
