@@ -11,15 +11,26 @@
   <body>
     <p>Name: <%= `${firstName[0]}. ${lastName}` %></p>
     <p>Username: <%= username %></p>
-    <% if (folders.length !== 0) { %>
-      <ul>
-        <% folders.forEach((folder) => { %>
-          <li><%= folder.name %></li>
-        <% }) %>
-      </ul>
-    <% } else { %>
-      <p>No Folders for User</p>
-    <% } %>
+    <div class="user-folders__container">
+      <% if (folders.length !== 0) { %>
+        <ul>
+          <% folders.forEach((folder) => { %>
+            <li><%= folder.name %></li>
+            <% }) %>
+        </ul>
+      <% } else { %>
+        <p>No Folders for User</p>
+      <% } %>
+      <% if (userOwnsPage) { %>
+        <form action=<%= `/user/${userId}/folders` %> method="POST">
+          <input
+            name="newFolderName" id="user-new-folder-name"
+            required
+          >
+          <button type="submit">+ folder</button>
+        </form>
+      <% } %>
+    </div>
     <% if (userOwnsPage) { %>
       <form action=<%= `/user/${userId}/logout` %> method="GET">
         <button type="submit">Log Out</button>

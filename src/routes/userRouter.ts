@@ -17,7 +17,11 @@ userRouter.post(
 );
 
 userRouter.get("/:userId", user.showUserPage);
-
 userRouter.get("/:userId/logout", user.logoutUser);
+userRouter.post(
+  "/:userId/folders",
+  user.newUserFolderValidators,
+  user.addNewUserFolder,
+);
 
 export default userRouter;

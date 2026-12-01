@@ -108,7 +108,7 @@ export async function showUserPage(
     if (user) {
       const { username, firstName, lastName } = user;
       const folders = await getUserFolders(userId);
-      const userOwnsPage = req.user === Number(req.params.userId);
+      const userOwnsPage = req.user === userId;
       res.render("userPage", {
         userOwnsPage,
         userId,
@@ -123,4 +123,36 @@ export async function showUserPage(
   } catch (err) {
     return next(err);
   }
+}
+
+async function folderNameIsUnique(name: string) {
+  const folder = await prisma.folder.findUnique({ where: { name } });
+  if (folder) {
+    return Promise.reject();
+  }
+}
+
+export const newUserFolderValidators = [
+  body("newFolderName")
+    .custom((name) => name.length >= 4)
+    .withMessage("Folder name must have atleast 4 letters")
+    .custom(folderNameIsUnique)
+    .withMessage("Folder name already in use"),
+];
+
+export async function addNewUserFolder(
+  req: Request<{ userId: string }>,
+  res: Response,
+) {
+  const userId = Number(req.params.userId);
+  const results = validationResult(req);
+  if (results.isEmpty()) {
+    await prisma.folder.create({
+      data: {
+        name: req.body.newFolderName,
+        ownerId: userId,
+      },
+    });
+  }
+  res.redirect(`/user/${userId}/`);
 }
