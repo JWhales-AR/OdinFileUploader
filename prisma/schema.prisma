@@ -8,12 +8,13 @@ datasource db {
 }
 
 model User {
-  id        Int     @id @default(autoincrement())
+  id        Int      @id @default(autoincrement())
   firstName String
   lastName  String?
-  username  String  @unique
-  email     String  @unique
+  username  String   @unique
+  email     String   @unique
   password  String
+  folders   Folder[]
 
   @@map("user")
 }
@@ -24,4 +25,29 @@ model Session {
   sid       String   @unique
   data      String
   expiresAt DateTime
+}
+
+model Folder {
+  id         Int              @id @default(autoincrement())
+  name       String           @unique
+  ownerId    Int
+  owner      User             @relation(fields: [ownerId], references: [id])
+  files      File[]
+  visibility FolderVisibility @default(PRIVATE)
+
+  @@map("folder")
+}
+
+model File {
+  id       Int    @id @default(autoincrement())
+  name     String @unique
+  folderId Int
+  folder   Folder @relation(fields: [folderId], references: [id])
+
+  @@map("file")
+}
+
+enum FolderVisibility {
+  PRIVATE
+  PUBLIC
 }
