@@ -9,11 +9,21 @@
     <title>Odin File Uploader</title>
   </head>
   <body>
-    <form action="/file" method="POST" enctype="multipart/form-data">
-      <input name="userFile" type="file">
-    </form>
-    <form action="/user/logout" method="GET">
-      <button type="submit">Log Out</button>
-    </form>
+    <p>Name: <%= `${firstName[0]}. ${lastName}` %></p>
+    <p>Username: <%= username %></p>
+    <% if (folders.length !== 0) { %>
+      <ul>
+        <% folders.forEach((folder) => { %>
+          <li><%= folder.name %></li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <p>No Folders for User</p>
+    <% } %>
+    <% if (userOwnsPage) { %>
+      <form action=<%= `/user/${userId}/logout` %> method="GET">
+        <button type="submit">Log Out</button>
+      </form>
+    <% } %>
   </body>
 </html>

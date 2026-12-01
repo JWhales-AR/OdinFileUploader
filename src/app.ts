@@ -6,6 +6,7 @@ import connectLiveReload from "connect-livereload";
 import session from "express-session";
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
+import type { NextFunction, Request, Response } from "express";
 
 import sessionConfig from "./expressSessionConfig.ts";
 import indexRouter from "./routes/indexRouter.ts";
@@ -50,6 +51,13 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/", indexRouter);
 app.use("/user", userRouter);
+
+app.use((err: Error, _req: Request, res: Response, next: NextFunction) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+  res.status(402).send(err.message);
+});
 
 app.listen(PORT, (error) => {
   if (error) {

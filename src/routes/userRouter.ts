@@ -16,8 +16,8 @@ userRouter.post(
   user.registerUser,
 );
 
-userRouter.get("/logout", user.logoutUser);
-
 userRouter.get("/:userId", user.showUserPage);
+
+userRouter.get("/:userId/logout", user.logoutUser);
 
 export default userRouter;

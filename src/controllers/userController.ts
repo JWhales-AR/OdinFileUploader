@@ -74,16 +74,27 @@ export async function registerUser(req: Request, res: Response) {
 }
 
 export async function logoutUser(
-  req: Request,
+  req: Request<{ userId: string }>,
   res: Response,
   next: NextFunction,
 ) {
+  if (req.user !== Number(req.params.userId)) {
+    return next(new Error("Action not allowed for this user"));
+  }
   req.logout((err) => {
     if (err) {
       return next(err);
     }
     res.redirect("/");
   });
+}
+
+async function getUserFolders(userId: number) {
+  const users = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { folders: true },
+  });
+  return users?.folders ?? [];
 }
 
 export async function showUserPage(
@@ -96,7 +107,16 @@ export async function showUserPage(
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (user) {
       const { username, firstName, lastName } = user;
-      res.render("userPage", { userId, username, firstName, lastName });
+      const folders = await getUserFolders(userId);
+      const userOwnsPage = req.user === Number(req.params.userId);
+      res.render("userPage", {
+        userOwnsPage,
+        userId,
+        username,
+        firstName,
+        lastName,
+        folders,
+      });
     } else {
       return next(new Error("Invalid User"));
     }
