@@ -90,11 +90,11 @@ export async function logoutUser(
 }
 
 async function getUserFolders(userId: number) {
-  const users = await prisma.user.findUnique({
+  const user = await prisma.user.findUnique({
     where: { id: userId },
     select: { folders: true },
   });
-  return users?.folders ?? [];
+  return user?.folders ?? [];
 }
 
 export async function showUserPage(

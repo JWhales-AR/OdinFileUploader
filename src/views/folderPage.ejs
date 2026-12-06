@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta
+      name="viewport"
+      content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0"
+    >
+    <title>Odin File Uploader</title>
+  </head>
+  <body>
+    <p>Folder Name: <%= folderName %></p>
+    <p>Owned By: <%= ownerUsername %></p>
+    <div class="folder-files__container">
+      <% if (files.length !== 0) { %>
+        <ul>
+          <% files.forEach((file) => { %>
+            <li><%= file.name %></li>
+            <% }) %>
+        </ul>
+      <% } else { %>
+        <p>Folder is Empty</p>
+      <% } %>
+      <% if (userOwnsPage) { %>
+        <form action=<%= `/folder/${folderId}` %> method="POST">
+          <input
+            name="newFolderName" id="user-new-folder-name"
+            required
+          >
+          <button type="submit">+ file</button>
+        </form>
+      <% } %>
+    </div>
+    <% if (userOwnsPage) { %>
+      <form action=<%= `/user/${userId}/logout` %> method="GET">
+        <button type="submit">Log Out</button>
+      </form>
+    <% } %>
+  </body>
+</html>

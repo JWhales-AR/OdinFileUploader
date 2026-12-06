@@ -1,0 +1,43 @@
+import type { NextFunction, Request, Response } from "express";
+
+import prisma from "../prisma.ts";
+
+async function getFilesinFolder(folderId: number) {
+  const folder = await prisma.folder.findUnique({
+    where: { id: folderId },
+    select: { files: true },
+  });
+  return folder?.files ?? [];
+}
+
+export async function showFolderPage(
+  req: Request<{ folderId: string }>,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const folderId = Number(req.params.folderId);
+    const folder = await prisma.folder.findUnique({
+      where: { id: folderId },
+      select: { owner: true, name: true },
+    });
+    if (folder) {
+      const ownerId = folder.owner.id;
+      const userOwnsPage = req.user === ownerId;
+      const ownerUsername = folder.owner.username;
+      const files = await getFilesinFolder(folderId);
+      res.render("folderPage", {
+        folderId,
+        folderName: folder.name,
+        userId: ownerId,
+        ownerUsername,
+        userOwnsPage,
+        files,
+      });
+    } else {
+      return next(new Error("Folder Does Not Exist"));
+    }
+  } catch (err) {
+    next(err);
+  }
+}

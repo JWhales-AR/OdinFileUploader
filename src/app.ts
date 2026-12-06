@@ -11,6 +11,7 @@ import type { NextFunction, Request, Response } from "express";
 import sessionConfig from "./expressSessionConfig.ts";
 import indexRouter from "./routes/indexRouter.ts";
 import userRouter from "./routes/userRouter.ts";
+import folderRouter from "./routes/folderRouter.ts";
 import { localStrategyOptions } from "./passportConfig.ts";
 
 const liveReloadServer = livereload.createServer();
@@ -51,6 +52,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/", indexRouter);
 app.use("/user", userRouter);
+app.use("/folder", folderRouter);
 
 app.use((err: Error, _req: Request, res: Response, next: NextFunction) => {
   if (res.headersSent) {
