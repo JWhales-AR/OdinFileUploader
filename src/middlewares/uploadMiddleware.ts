@@ -1,7 +1,18 @@
+import "dotenv/config";
 import multer from "multer";
 
+export function getMulterStorageDir(): string {
+  const provider = process.env.MULTER_STORAGE_PROVIDER ?? "local";
+  switch (provider) {
+    case "local":
+      return process.env.MULTER_LOCAL_DIR ?? "/tmp/uploads";
+    default:
+      return "/tmp/uploads";
+  }
+}
+
 const storage = multer.diskStorage({
-  destination: "/mnt/tmp/uploads",
+  destination: getMulterStorageDir(),
   filename: (_req, file, cb) => {
     const safeBaseName = file.originalname.toLowerCase();
     safeBaseName.replaceAll(/[-\s]+/g, "_");
