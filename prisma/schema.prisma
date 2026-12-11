@@ -39,10 +39,11 @@ model Folder {
 }
 
 model File {
-  id       Int    @id @default(autoincrement())
-  name     String @unique
-  folderId Int
-  folder   Folder @relation(fields: [folderId], references: [id])
+  id         Int    @id @default(autoincrement())
+  name       String @unique
+  storedName String @unique
+  folderId   Int
+  folder     Folder @relation(fields: [folderId], references: [id])
 
   @@map("file")
 }

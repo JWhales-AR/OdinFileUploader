@@ -47,11 +47,15 @@ export async function addNewFile(
   res: Response,
 ) {
   const folderId = Number(req.params.folderId);
-  await prisma.file.create({
-    data: {
-      name: req.file?.filename || "",
-      folderId,
-    },
-  });
+  const file = req.file;
+  if (file) {
+    await prisma.file.create({
+      data: {
+        name: file.originalname,
+        storedName: file.filename,
+        folderId,
+      },
+    });
+  }
   res.redirect(`/folder/${req.params.folderId}`);
 }
