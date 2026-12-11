@@ -22,10 +22,14 @@
         <p>Folder is Empty</p>
       <% } %>
       <% if (userOwnsPage) { %>
-        <form action=<%= `/folder/${folderId}` %> method="POST">
+        <form
+          action=<%= `/folder/${folderId}` %>
+          method="POST"
+          enctype="multipart/form-data"
+        >
           <input
-            name="newFolderName" id="user-new-folder-name"
-            required
+            name="newUpload" id="user-new-upload"
+            type="file" required
           >
           <button type="submit">+ file</button>
         </form>

@@ -58,7 +58,7 @@ app.use((err: Error, _req: Request, res: Response, next: NextFunction) => {
   if (res.headersSent) {
     return next(err);
   }
-  res.status(402).send(err.message);
+  res.status(401).send(err.message);
 });
 
 app.listen(PORT, (error) => {

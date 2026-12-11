@@ -3,7 +3,9 @@ import multer from "multer";
 const storage = multer.diskStorage({
   destination: "/mnt/tmp/uploads",
   filename: (_req, file, cb) => {
-    return cb(null, `${file.fieldname}_${Date.now()}`);
+    const safeBaseName = file.originalname.toLowerCase();
+    safeBaseName.replaceAll(/[-\s]+/g, "_");
+    return cb(null, `${Date.now()}_${file.originalname}`);
   },
 });
 

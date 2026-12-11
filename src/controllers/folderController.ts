@@ -41,3 +41,17 @@ export async function showFolderPage(
     next(err);
   }
 }
+
+export async function addNewFile(
+  req: Request<{ folderId: string }>,
+  res: Response,
+) {
+  const folderId = Number(req.params.folderId);
+  await prisma.file.create({
+    data: {
+      name: req.file?.filename || "",
+      folderId,
+    },
+  });
+  res.redirect(`/folder/${req.params.folderId}`);
+}
