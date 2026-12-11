@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 
 import prisma from "../prisma.ts";
+import type { File } from "../../generated/prisma/index.d.ts";
 
 async function getFilesinFolder(folderId: number) {
   const folder = await prisma.folder.findUnique({
@@ -8,6 +9,10 @@ async function getFilesinFolder(folderId: number) {
     select: { files: true },
   });
   return folder?.files ?? [];
+}
+
+function formatAsFilePath(file: File) {
+  return `/uploads/${file.storedName}`;
 }
 
 export async function showFolderPage(
@@ -33,6 +38,7 @@ export async function showFolderPage(
         ownerUsername,
         userOwnsPage,
         files,
+        formatAsFilePath,
       });
     } else {
       return next(new Error("Folder Does Not Exist"));

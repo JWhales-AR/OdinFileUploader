@@ -5,9 +5,9 @@ export function getMulterStorageDir(): string {
   const provider = process.env.MULTER_STORAGE_PROVIDER ?? "local";
   switch (provider) {
     case "local":
-      return process.env.MULTER_LOCAL_DIR ?? "/tmp/uploads";
+      return process.env.MULTER_LOCAL_DIR ?? "src/public/uploads";
     default:
-      return "/tmp/uploads";
+      return "src/public/uploads";
   }
 }
 

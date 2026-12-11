@@ -15,8 +15,10 @@
       <% if (files.length !== 0) { %>
         <ul>
           <% files.forEach((file) => { %>
-            <li><%= file.name %></li>
-            <% }) %>
+            <li><a href="<%= formatAsFilePath(file) %>">
+              <%= file.name %>
+            </a></li>
+          <% }) %>
         </ul>
       <% } else { %>
         <p>Folder is Empty</p>

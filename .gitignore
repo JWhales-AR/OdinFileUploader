@@ -4,3 +4,4 @@
 /.direnv/
 
 /generated/prisma
+/src/public/uploads/
