@@ -3,8 +3,11 @@ import { v2 as cloudinary } from "cloudinary";
 
 import prisma from "../prisma.ts";
 import type { File } from "../../generated/prisma/index.d.ts";
-import { getStorageProvider, getStorageDir } from "../storageConfig.ts";
-import assert from "node:assert";
+import {
+  getStorageProvider,
+  getStorageDir,
+  LOCAL_DIR_STATIC,
+} from "../storageConfig.ts";
 
 async function getFilesinFolder(folderId: number) {
   const folder = await prisma.folder.findUnique({
@@ -17,7 +20,7 @@ async function getFilesinFolder(folderId: number) {
 function formatAsFilePath(file: File) {
   switch (getStorageProvider()) {
     case "local":
-      return `/uploads/${file.storedName}`;
+      return `/${LOCAL_DIR_STATIC}/${file.storedName}`;
     case "cloudinary":
       return `${file.storedName}`;
   }
@@ -61,7 +64,7 @@ function getImageUri(file: Express.Multer.File): string {
   return `data:${file.mimetype};base64,${base64EncodedImage}`;
 }
 
-async function uploadFileCloudinary(req: Request) {
+async function getCloudinaryImageUrl(req: Request) {
   if (!req.file) throw new Error("No file uploaded");
   const dataUri = getImageUri(req.file);
   const result = await cloudinary.uploader.upload(dataUri, {
@@ -77,16 +80,14 @@ export async function addNewFile(
 ) {
   if (req.file) {
     const folderId = Number(req.params.folderId);
-    assert(
-      getStorageProvider() === "cloudinary",
-      "Expected cloudinary storage",
-    );
+    const isCloudinary = getStorageProvider() === "cloudinary";
     try {
-      const url = await uploadFileCloudinary(req);
       await prisma.file.create({
         data: {
           name: req.file.originalname,
-          storedName: url,
+          storedName: isCloudinary
+            ? await getCloudinaryImageUrl(req)
+            : req.file.filename,
           folderId,
         },
       });

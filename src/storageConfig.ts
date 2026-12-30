@@ -1,8 +1,9 @@
 import "dotenv/config";
 
 const SUPPORTED_PROVIDERS = ["local", "cloudinary"];
-const LOCAL_DIR_DEFAULT = "/mnt/tmp/uploads";
 const CLOUDINARY_DIR_DEFAULT = "odinFileDir";
+const LOCAL_DIR = "src/public/uploads";
+export const LOCAL_DIR_STATIC = "uploads";
 
 export function getStorageProvider(): string {
   const storageProvider = process.env.STORAGE_PROVIDER ?? "local";
@@ -16,7 +17,7 @@ export function getStorageProvider(): string {
 export function getStorageDir(): string | undefined {
   switch (getStorageProvider()) {
     case "local":
-      return process.env.LOCAL_DIR ?? LOCAL_DIR_DEFAULT;
+      return LOCAL_DIR;
     case "cloudinary":
       return process.env.CLOUDINARY_DIR ?? CLOUDINARY_DIR_DEFAULT;
   }
