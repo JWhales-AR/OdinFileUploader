@@ -67,8 +67,11 @@ function getImageUri(file: Express.Multer.File): string {
 async function getCloudinaryImageUrl(req: Request) {
   if (!req.file) throw new Error("No file uploaded");
   const dataUri = getImageUri(req.file);
+  let fileName = req.file.originalname.toLowerCase();
+  fileName = fileName.replace(/\.[^/.]+$/, "");
+  fileName = fileName.replaceAll(/[-\s]+/g, "_");
   const result = await cloudinary.uploader.upload(dataUri, {
-    public_id: req.file.originalname,
+    public_id: `${Date.now()}_${fileName}`,
     folder: getStorageDir(),
   });
   return result.secure_url;

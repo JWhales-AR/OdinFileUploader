@@ -8,9 +8,9 @@ const storage = useMemoryStorage()
   : multer.diskStorage({
       destination: getStorageDir(),
       filename: (_req, file, cb) => {
-        const safeBaseName = file.originalname.toLowerCase();
-        safeBaseName.replaceAll(/[-\s]+/g, "_");
-        return cb(null, `${Date.now()}_${file.originalname}`);
+        let safeBaseName = file.originalname.toLowerCase();
+        safeBaseName = safeBaseName.replaceAll(/[-\s]+/g, "_");
+        return cb(null, `${Date.now()}_${safeBaseName}`);
       },
     });
 
