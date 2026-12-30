@@ -21,3 +21,12 @@ export function getStorageDir(): string | undefined {
       return process.env.CLOUDINARY_DIR ?? CLOUDINARY_DIR_DEFAULT;
   }
 }
+
+export function useMemoryStorage(): boolean {
+  switch (getStorageProvider()) {
+    case "cloudinary":
+      return true;
+    default:
+      return false;
+  }
+}
